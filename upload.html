@@ -3,28 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>书本相册</title>
+<title>上传书本照片</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{padding:16px}
-img{max-width:100%;margin:8px 0;border-radius:6px}
+body{padding:20px;font-size:16px}
+.btn{width:100%;padding:14px;background:#2563eb;color:#fff;text-align:center;border-radius:8px;margin-bottom:16px}
+#preview img{max-width:100%}
 </style>
 </head>
 <body>
-<div id="list"></div>
+<input type="file" accept="image/*" capture="environment" id="fileInput" style="display:none">
+<div class="btn" onclick="document.getElementById('fileInput').click()">拍照/选照片</div>
+<div id="preview"></div>
 <script>
-const SUPABASE_URL = "替换成你的项目url";
-const SUPABASE_ANON_KEY = "替换成你的anon key";
+const SUPABASE_URL = "https://wefaiewqfwifhgaiexi.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_AqCSt655DfOgjcBSwE3bSQ_WlzO1oSg";
 const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-(async function(){
-  const {data,error} = await supabase.from("books").select("img_url").order("created_at",{asc:false});
-  if(error) return;
-  const wrap = document.getElementById("list");
-  data.forEach(row=>{
-    wrap.innerHTML += `<img src="${row.img_url}">`
-  })
-})();
+const bucketName = "bookphotos";
+
+document.getElementById('fileInput').onchange = async function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const name = Date.now() + "_" + file.name;
+  const {data,error} = await supabase.storage.from(bucketName).upload(name,file);
+  if(error){alert("上传失败："+error.message);return;}
+  const {data:{publicUrl}} = supabase.storage.from(bucketName).getPublicUrl(name);
+  await supabase.from("books").insert({img_url:publicUrl});
+  document.getElementById('preview').innerHTML += `<img src="${publicUrl}">`;
+  alert("上传成功，别人刷新主页就能看到");
+}
 </script>
 </body>
 </html>
