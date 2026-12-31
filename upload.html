@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>上传书本照片</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{padding:20px;font-size:16px}
@@ -18,20 +18,24 @@ body{padding:20px;font-size:16px}
 <div id="preview"></div>
 <script>
 const SUPABASE_URL = "https://wefaiewqfwifhgaiexi.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_AqCSt655DfOgjcBSwE3bSQ_WlzO1oSg";
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_KEY = "sb_publishable_AqCSt655DfOgjcBSwE3bSQ_WlzO1oSg";
+const { createClient } = supabase;
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
 const bucketName = "bookphotos";
 
 document.getElementById('fileInput').onchange = async function(e){
   const file = e.target.files[0];
   if(!file) return;
   const name = Date.now() + "_" + file.name;
-  const {data,error} = await supabase.storage.from(bucketName).upload(name,file);
-  if(error){alert("上传失败："+error.message);return;}
-  const {data:{publicUrl}} = supabase.storage.from(bucketName).getPublicUrl(name);
-  await supabase.from("books").insert({img_url:publicUrl});
+  const {data,error} = await supabaseClient.storage.from(bucketName).upload(name, file);
+  if(error){
+    alert("上传失败：" + error.message);
+    return;
+  }
+  const {data: {publicUrl}} = supabaseClient.storage.from(bucketName).getPublicUrl(name);
+  await supabaseClient.from("books").insert({img_url: publicUrl});
   document.getElementById('preview').innerHTML += `<img src="${publicUrl}">`;
-  alert("上传成功，别人刷新主页就能看到");
+  alert("上传成功，刷新主页即可看到");
 }
 </script>
 </body>
