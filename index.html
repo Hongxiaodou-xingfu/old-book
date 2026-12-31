@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>书本相册</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{padding:16px}
+img{max-width:100%;margin:8px 0;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="list"></div>
+<script>
+const SUPABASE_URL = "替换成你的项目url";
+const SUPABASE_ANON_KEY = "替换成你的anon key";
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+(async function(){
+  const {data,error} = await supabase.from("books").select("img_url").order("created_at",{asc:false});
+  if(error) return;
+  const wrap = document.getElementById("list");
+  data.forEach(row=>{
+    wrap.innerHTML += `<img src="${row.img_url}">`
+  })
+})();
+</script>
+</body>
+</html>
