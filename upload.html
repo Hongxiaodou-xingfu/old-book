@@ -2,30 +2,33 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>上传书本照片</title>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
 body{background:#f4f4f4;padding:30px;text-align:center}
 h2{margin-bottom:24px}
 .btn{width:90%;padding:16px;font-size:18px;background:#2563eb;color:#fff;border:none;border-radius:12px}
-#msg{margin-top:20px;color:#b91c1c;white-space:pre-wrap}
+#preview img{max-width:100%;margin-top:12px;border-radius:8px}
+#msg{margin-top:20px;color:#b91c1c;white-space:pre-wrap;word-break:break-all}
 </style>
 </head>
 <body>
 <h2>上传书本照片</h2>
-<button class="btn" id="pick">拍照/选照片</button>
+<button class="btn" id="pick">拍照 / 选照片</button>
+<div id="preview"></div>
 <div id="msg"></div>
 
-<script type="module">
-// ========= 这里改成你自己的信息 =========
+<script>
 const SUPABASE_URL = "https://wefaiewqfwwifhgaiexi.supabase.co";
-const SUPABASE_ANON_KEY = "你的anon key";
+const SUPABASE_KEY = "sb_publishable_AqCSt655DfOgjcBSwE3bSQ_WlzO1oSg";
 const BUCKET_NAME = "bookphotos";
-// ========================================
 
-const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const { createClient } = supabase;
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
 const msgEl = document.getElementById("msg");
+const previewEl = document.getElementById("preview");
 
 document.getElementById("pick").onclick = async () => {
   const input = document.createElement("input");
@@ -38,16 +41,18 @@ document.getElementById("pick").onclick = async () => {
     msgEl.textContent = "正在上传…";
     try {
       const name = `${Date.now()}-${file.name}`;
-      const { data, error } = await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(name, file, { cacheControl: "3600", upsert: false });
-      if (error) throw error;
-      const { data: { publicUrl } } = supabase.storage
-        .from(BUCKET_NAME)
-        .getPublicUrl(name);
-      msgEl.textContent = `✅ 上传成功\n地址：${publicUrl}`;
+      const up = await supabaseClient.storage.from(BUCKET_NAME).upload(name, file, { cacheControl: "3600", upsert: false });
+      if (up.error) throw up.error;
+
+      const { data: { publicUrl } } = supabaseClient.storage.from(BUCKET_NAME).getPublicUrl(name);
+
+      const ins = await supabaseClient.from("books").insert({ img_url: publicUrl });
+      if (ins.error) throw ins.error;
+
+      previewEl.innerHTML = `<img src="${publicUrl}">`;
+      msgEl.textContent = "✅ 上传成功，刷新主页即可看到";
     } catch (err) {
-      msgEl.textContent = `❌ 上传失败：${JSON.stringify(err, null, 2)}`;
+      msgEl.textContent = "❌ 上传失败：" + JSON.stringify(err, null, 2);
     }
   };
   input.click();
