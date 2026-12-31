@@ -14,8 +14,8 @@ img{max-width:100%;margin:8px 0;border-radius:6px}
 <body>
 <div id="list"></div>
 <script>
-const SUPABASE_URL = "替换成你的项目url";
-const SUPABASE_ANON_KEY = "替换成你的anon key";
+const SUPABASE_URL = "https://wefaiewqfwifhgaiexi.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_AqCSt655DfOgjcBSwE3bSQ_WlzO1oSg";
 const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 (async function(){
   const {data,error} = await supabase.from("books").select("img_url").order("created_at",{asc:false});
