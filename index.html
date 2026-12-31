@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>书本相册</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{padding:16px}
@@ -15,14 +15,19 @@ img{max-width:100%;margin:8px 0;border-radius:6px}
 <div id="list"></div>
 <script>
 const SUPABASE_URL = "https://wefaiewqfwifhgaiexi.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_AqCSt655DfOgjcBSwE3bSQ_WlzO1oSg";
-const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_KEY = "sb_publishable_AqCSt655DfOgjcBSwE3bSQ_WlzO1oSg";
+const { createClient } = supabase;
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+
 (async function(){
-  const {data,error} = await supabase.from("books").select("img_url").order("created_at",{asc:false});
-  if(error) return;
+  const {data,error} = await supabaseClient.from("books").select("img_url").order("created_at",{asc:false});
+  if(error){
+    console.error(error);
+    return;
+  }
   const wrap = document.getElementById("list");
   data.forEach(row=>{
-    wrap.innerHTML += `<img src="${row.img_url}">`
+    wrap.innerHTML += `<img src="${row.img_url}">`;
   })
 })();
 </script>
